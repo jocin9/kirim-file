@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transfer File Cepat</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; color: #333; max-width: 440px; margin: 40px auto; padding: 0 20px; }
+    .card { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    h2 { margin-top: 0; font-size: 18px; }
+    input[type="file"], input[type="text"] { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+    button { width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .hasil-kode { margin-top: 15px; padding: 15px; background: #eff6ff; border: 2px dashed #2563eb; border-radius: 8px; text-align: center; display: none; }
+    .kode-teks { font-size: 28px; font-weight: bold; letter-spacing: 4px; color: #1e40af; display: block; margin: 5px 0; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>📤 Kirim File (Host)</h2>
+    <input type="file" id="fileInput">
+    <button id="btnUpload" onclick="uploadFile()">Upload & Buat Kode</button>
+    <div id="boxKode" class="hasil-kode">
+      <small>Bagikan kode ini (berlaku 15 menit):</small>
+      <span id="teksKode" class="kode-teks"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📥 Download File</h2>
+    <input type="text" id="inputKode" placeholder="Masukkan 6 digit kode" maxlength="6" style="text-transform: uppercase; text-align: center; letter-spacing: 2px;">
+    <button onclick="downloadFile()" style="background: #059669;">Download Sekarang</button>
+  </div>
+
+  <script>
+    async function uploadFile() {
+      const fileInput = document.getElementById('fileInput');
+      const btn = document.getElementById('btnUpload');
+      if (!fileInput.files[0]) return alert('Pilih file dulu!');
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+
+      btn.disabled = true;
+      btn.innerText = 'Sedang Mengunggah...';
+
+      try {
+        const res = await fetch('/api/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('teksKode').innerText = data.code;
+          document.getElementById('boxKode').style.display = 'block';
+        } else {
+          alert(data.error || 'Gagal mengunggah');
+        }
+      } catch (err) {
+        alert('Terjadi kesalahan jaringan.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Upload & Buat Kode';
+      }
+    }
+
+    function downloadFile() {
+      const kode = document.getElementById('inputKode').value.trim();
+      if (kode.length !== 6) return alert('Kode harus 6 karakter!');
+      window.location.href = `/api/download/${kode}`;
+    }
+  </script>
+</body>
+</html>
